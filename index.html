@@ -4,42 +4,144 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>New Tab</title>
+
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.0/index.min.css" rel="stylesheet">
+
 <style>
   body {
     margin: 0;
-    background: #181818;
-    color: #e5e5e5;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #000;
+    color: #eaeaea;
+    font-family: "JetBrains Mono", monospace;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     height: 100vh;
+    transition: background 0.8s ease-in-out;
   }
-  #time { font-size: 4.2rem; font-weight: 300; }
-  #date { margin-top: 10px; opacity: 0.6; }
+
+  #main-time {
+    font-size: 4.5rem;
+    font-weight: 300;
+  }
+
+  #main-date {
+    margin-top: 12px;
+    opacity: 0.7;
+    font-size: 1.1rem;
+  }
+
+  #world-times {
+    margin-top: 40px;
+    display: flex;
+    gap: 48px;
+    opacity: 0.6;
+    font-size: 0.9rem;
+  }
+
+  .world-time {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .world-time-label {
+    font-size: 0.75rem;
+    opacity: 0.7;
+    letter-spacing: 0.05em;
+  }
+
+  .world-time-value {
+    font-size: 1.1rem;
+  }
+
+  .morning  { background: linear-gradient(160deg, #FFE8B2, #FFD1A4); color: #2a2a2a; }
+  .noon     { background: linear-gradient(160deg, #E8F4FF, #CDE7FF); color: #2a2a2a; }
+  .evening  { background: linear-gradient(160deg, #FBC2EB, #A6C1EE); color: #2a2a2a; }
+  .night    { background: linear-gradient(160deg, #0D0D0D, #1A1A1A); color: #c0c0c0; }
 </style>
 </head>
 <body>
 
-<div id="time"></div>
-<div id="date"></div>
+<div id="main-time"></div>
+<div id="main-date"></div>
+
+<div id="world-times">
+  <div class="world-time">
+    <div class="world-time-label">BEIJING</div>
+    <div class="world-time-value" id="beijing-time"></div>
+  </div>
+  <div class="world-time">
+    <div class="world-time-label">NEW YORK</div>
+    <div class="world-time-value" id="newyork-time"></div>
+  </div>
+</div>
 
 <script>
-function update() {
+function updateClock() {
   const now = new Date();
-  const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const date = now.toLocaleDateString([], {
+
+  // Lisbon Time
+  const mainTime = now.toLocaleTimeString('pt-PT', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Europe/Lisbon'
+  });
+
+  // Browser default language
+  const mainDate = now.toLocaleDateString([], {
     weekday: "long",
     year: "numeric",
     month: "long",
     day: "numeric"
   });
-  document.getElementById("time").textContent = time;
-  document.getElementById("date").textContent = date;
+
+  // Beijing Time
+  const beijingTime = now.toLocaleTimeString('zh-CN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Shanghai'
+  });
+
+  // New York Time
+  const newyorkTime = now.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'America/New_York'
+  });
+
+  document.getElementById("main-time").textContent = mainTime;
+  document.getElementById("main-date").textContent = mainDate;
+  document.getElementById("beijing-time").textContent = beijingTime;
+  document.getElementById("newyork-time").textContent = newyorkTime;
+
+  // 根据里斯本时间更新背景
+  const lisbonHour = parseInt(mainTime.split(':')[0]);
+  updateBackground(lisbonHour);
 }
-setInterval(update, 1000);
-update();
+
+function updateBackground(hours) {
+  document.body.className = "";
+
+  if (hours >= 6 && hours < 11) {
+    document.body.classList.add("morning");
+  } else if (hours >= 11 && hours < 18) {
+    document.body.classList.add("noon");
+  } else if (hours >= 18 && hours < 21) {
+    document.body.classList.add("evening");
+  } else {
+    document.body.classList.add("night");
+  }
+}
+
+setInterval(updateClock, 1000);
+updateClock();
 </script>
+
 </body>
 </html>
