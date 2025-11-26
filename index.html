@@ -26,6 +26,19 @@
     font-weight: 300;
   }
 
+  .blink {
+    animation: blink-animation 1s infinite;
+  }
+
+  @keyframes blink-animation {
+    0%, 49% {
+      opacity: 1;
+    }
+    50%, 100% {
+      opacity: 0;
+    }
+  }
+
   #main-date {
     margin-top: 12px;
     opacity: 0.7;
@@ -83,7 +96,6 @@
 function updateClock() {
   const now = new Date();
 
-  // Lisbon Time
   const mainTime = now.toLocaleTimeString('pt-PT', {
     hour: '2-digit',
     minute: '2-digit',
@@ -91,7 +103,6 @@ function updateClock() {
     timeZone: 'Europe/Lisbon'
   });
 
-  // Browser default language
   const mainDate = now.toLocaleDateString([], {
     weekday: "long",
     year: "numeric",
@@ -99,7 +110,6 @@ function updateClock() {
     day: "numeric"
   });
 
-  // Beijing Time
   const beijingTime = now.toLocaleTimeString('zh-CN', {
     hour: '2-digit',
     minute: '2-digit',
@@ -107,7 +117,6 @@ function updateClock() {
     timeZone: 'Asia/Shanghai'
   });
 
-  // New York Time
   const newyorkTime = now.toLocaleTimeString('en-US', {
     hour: '2-digit',
     minute: '2-digit',
@@ -115,12 +124,13 @@ function updateClock() {
     timeZone: 'America/New_York'
   });
 
-  document.getElementById("main-time").textContent = mainTime;
+  const mainTimeWithBlink = mainTime.replace(':', '<span class="blink">:</span>');
+
+  document.getElementById("main-time").innerHTML = mainTimeWithBlink;
   document.getElementById("main-date").textContent = mainDate;
   document.getElementById("beijing-time").textContent = beijingTime;
   document.getElementById("newyork-time").textContent = newyorkTime;
 
-  // 根据里斯本时间更新背景
   const lisbonHour = parseInt(mainTime.split(':')[0]);
   updateBackground(lisbonHour);
 }
